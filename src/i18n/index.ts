@@ -5,11 +5,13 @@ import {
   enUS,
   jaJP,
   koKR,
+  ruRU,
   dateZhCN,
   dateZhTW,
   dateEnUS,
   dateJaJP,
   dateKoKR,
+  dateRuRU,
 } from "naive-ui";
 import { messages } from "./messages";
 import type { MessageKey, TranslationArguments } from "./messages";
@@ -24,6 +26,7 @@ const componentLocales = {
   "en-US": enUS,
   "ja-JP": jaJP,
   "ko-KR": koKR,
+  "ru-RU": ruRU,
 };
 const dateLocales = {
   "zh-CN": dateZhCN,
@@ -31,9 +34,10 @@ const dateLocales = {
   "en-US": dateEnUS,
   "ja-JP": dateJaJP,
   "ko-KR": dateKoKR,
+  "ru-RU": dateRuRU,
 };
 
-// 先判断显式字形，再判断地区；繁体地区与通用日/韩语言映射到支持的词典。
+// Сначала учитываем явно заданную письменность, затем регион.
 export function resolveSystemLocale(languages: readonly string[]): Locale {
   for (const language of languages) {
     const [base, ...subtags] = language.toLowerCase().split("-");
@@ -47,6 +51,7 @@ export function resolveSystemLocale(languages: readonly string[]): Locale {
     if (base === "en") return "en-US";
     if (base === "ja") return "ja-JP";
     if (base === "ko") return "ko-KR";
+    if (base === "ru") return "ru-RU";
   }
   return "en-US";
 }
@@ -67,7 +72,6 @@ export function normalizeLanguage(value: unknown): Language {
 export function setLanguage(value: Language) {
   preference.value = normalizeLanguage(value);
 }
-// key 与译文分离；类型约束词条和命名参数，插值不解析 HTML 或执行表达式。
 export function t<Key extends MessageKey>(
   key: Key,
   ...args: TranslationArguments<Key>
@@ -89,7 +93,6 @@ export function formatDate(
     ? String(value)
     : date.toLocaleString(locale.value, options);
 }
-// 两个窗口各自监听系统语言；加密设置读回后通过同一入口覆盖偏好。
 export function initializeLocale() {
   watch(
     locale,
